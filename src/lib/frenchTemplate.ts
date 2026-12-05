@@ -308,3 +308,49 @@ Maman rayonne de fierté :
   ],
 };
 
+export const SECOND_OCEAN_STORY = {
+  language: 'fr' as StoryLanguage,
+  mood: 'adventure' as StoryMood,
+  title: '{{child_name}} et les merveilles de l’océan',
+  lessonTheme: 'Prendre son temps',
+  parentSummary:
+    'Masque jaune et palmes vertes aux pieds, {{child_name}} plonge dans l’eau turquoise. En ralentissant pour observer doucement, {{il|elle}} découvre les secrets cachés de l’océan.',
+  voiceName: 'Kore' as VoiceName,
+  pace: 'gentle' as StoryPace,
+  rawDraft: `Léo a préparé son grand masque jaune et ses palmes vertes. Il s’approche du bord du bateau et regarde l’eau bleu turquoise qui brille au soleil. « Prêt pour l’aventure ? » demande-t-il à son doudou crabe. Plouf ! Il saute dans la mer.
+
+Sous l’eau, tout est calme et plein de bulles qui font bloup, bloup, bloup. Au début, Léo nage très vite, tout excité. Mais en allant si vite, il ne voit que du sable et de l'eau bleue ! Il décide alors de s'arrêter, de flotter doucement et d'ouvrir grand les yeux.
+
+Tout à coup, en regardant bien entre les algues, quelque chose de minuscule apparaît. C’est un poisson-clown tout orange avec des rayures blanches ! Il jouait à cache-cache dans les bras doux d’une anémone de mer. « Coucou petit poisson ! » murmure Léo en faisant des bulles.
+
+Léo continue d'avancer tout doucement, sans faire de bruit. Posé sur le sable blanc, il remarque un drôle de poisson tout plat comme une crêpe : c’est une raie. Comme elle avait la même couleur que le sable, il fallait être très attentif pour la voir ! Elle bouge ses grandes ailes dans l’eau comme si elle volait et glisse loin, très loin.
+
+Un peu plus loin, derrière un rocher rose, Léo aperçoit une tortue de mer avec sa belle carapace dessinée. Elle nage lentement, tranquillement, sans se presser. Léo nage calmement à côté d’elle pendant un petit moment.
+
+Soudain, un nuage de petits poissons bleus et jaunes arrive en dansant. Ils tournent autour de Léo, lui chatouillent les orteils et le font rigoler sous son masque.
+
+Mais le soleil commence à descendre et l’eau devient un peu plus fraîche. Il est temps de remonter. Léo bat des pieds vers la lumière tout en haut. Splash ! Il sort la tête de l’eau, enlève son masque avec un grand sourire et grimpe sur le bateau.
+
+Léo a compris un grand secret : l'océan est rempli de merveilles, il suffit de ralentir et de prendre le temps d'observer pour toutes les découvrir !`,
+  polishedTemplate: `{{child_name}} a préparé son grand masque jaune et ses palmes vertes. {{Il|Elle}} s’approche du bord du bateau et regarde l’eau bleu turquoise qui brille au soleil. « Prêt pour l’aventure ? » demande-t-{{il|elle}} à son doudou crabe. Plouf ! {{Il|Elle}} saute dans la mer.
+
+Sous l’eau, tout est calme et plein de bulles qui font bloup, bloup, bloup. Au début, {{child_name}} nage très vite, {{tout excité|toute excitée}}. Mais en allant si vite, {{il|elle}} ne voit que du sable et de l’eau bleue ! {{Il|Elle}} décide alors de s’arrêter, de flotter doucement et d’ouvrir grand les yeux.
+
+Tout à coup, en regardant bien entre les algues, quelque chose de minuscule apparaît. C’est un poisson-clown tout orange avec des rayures blanches ! Il jouait à cache-cache dans les bras doux d’une anémone de mer. « Coucou petit poisson ! » murmure {{child_name}} en faisant des bulles.
+
+{{child_name}} continue d’avancer tout doucement, sans faire de bruit. Posé sur le sable blanc, {{il|elle}} remarque un drôle de poisson tout plat comme une crêpe : c’est une raie. Comme elle avait la même couleur que le sable, il fallait être très attentif pour la voir ! Elle bouge ses grandes ailes dans l’eau comme si elle volait et glisse loin, très loin.
+
+Un peu plus loin, derrière un rocher rose, {{child_name}} aperçoit une tortue de mer avec sa belle carapace dessinée. Elle nage lentement, tranquillement, sans se presser. {{child_name}} nage calmement à côté d’elle pendant un petit moment.
+
+Soudain, un nuage de petits poissons bleus et jaunes arrive en dansant. Ils tournent autour de {{child_name}}, lui chatouillent les orteils et {{le|la}} font rigoler sous son masque.
+
+Mais le soleil commence à descendre et l’eau devient un peu plus fraîche. Il est temps de remonter. {{child_name}} bat des pieds vers la lumière tout en haut. Splash ! {{Il|Elle}} sort la tête de l’eau, enlève son masque avec un grand sourire et grimpe sur le bateau.
+
+{{child_name}} a compris un grand secret : l’océan est rempli de merveilles, il suffit de ralentir et de prendre le temps d’observer pour toutes les découvrir !`,
+  correctionNotes: [
+    'Ajout des variables dynamiques {{child_name}} et des accords {{Il|Elle}}, {{il|elle}}, {{tout excité|toute excitée}} et {{le|la}}.',
+    'Conservation des accords propres aux animaux marins (poisson-clown, raie, tortue) et au doudou crabe.',
+    'Élision automatique gérée sur « autour de {{child_name}} » pour les prénoms commençant par une voyelle.',
+  ],
+};
+

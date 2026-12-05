@@ -6,12 +6,18 @@ import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, Type } from '@google/genai';
 import {
   getCachedAudio,
+  getCachedTrackBundle,
+  preparePlaylistTrackBundle,
   synthesizePlaylistMp3,
   synthesizeStoryMp3,
   type TtsLanguage,
   type TtsPace,
   type TtsVoiceName,
 } from './server/ttsEngine.ts';
+import {
+  buildPodcastRssXml,
+  prependId3v2Tags,
+} from './server/exportUtils.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -366,9 +372,185 @@ async function startServer() {
     }
   });
 
+  app.post('/api/tts/playlist/tracks', async (req, res) => {
+    try {
+      if (!process.env.GEMINI_API_KEY) {
+        res.status(500).json({ error: 'GEMINI_API_KEY is not configured on the server.' });
+        return;
+      }
+
+      const body = req.body as {
+        childName?: unknown;
+        language?: unknown;
+        tracks?: Array<{
+          title?: unknown;
+          description?: unknown;
+          text?: unknown;
+          voiceName?: unknown;
+          pace?: unknown;
+          language?: unknown;
+        }>;
+      };
+
+      if (!Array.isArray(body.tracks) || body.tracks.length === 0 || body.tracks.length > 25) {
+        res.status(400).json({ error: 'Playlist must contain between 1 and 25 tracks.' });
+        return;
+      }
+
+      const childName =
+        typeof body.childName === 'string' && body.childName.trim()
+          ? body.childName.trim().slice(0, 40)
+          : 'Léo';
+      const language: TtsLanguage =
+        typeof body.language === 'string' && VALID_LANGS.has(body.language as TtsLanguage)
+          ? (body.language as TtsLanguage)
+          : 'fr';
+
+      const sanitizedTracks = body.tracks.map((track, idx) => {
+        const text = typeof track.text === 'string' ? track.text.trim() : '';
+        const title =
+          typeof track.title === 'string' && track.title.trim()
+            ? track.title.trim().slice(0, 120)
+            : `Story ${idx + 1}`;
+        const description =
+          typeof track.description === 'string' ? track.description.trim().slice(0, 320) : '';
+        const voiceName: TtsVoiceName =
+          typeof track.voiceName === 'string' && VALID_VOICES.has(track.voiceName as TtsVoiceName)
+            ? (track.voiceName as TtsVoiceName)
+            : 'Kore';
+        const pace: TtsPace =
+          typeof track.pace === 'string' && VALID_PACES.has(track.pace as TtsPace)
+            ? (track.pace as TtsPace)
+            : 'gentle';
+        const trackLang: TtsLanguage =
+          typeof track.language === 'string' && VALID_LANGS.has(track.language as TtsLanguage)
+            ? (track.language as TtsLanguage)
+            : language;
+        return { title, description, text, voiceName, pace, language: trackLang };
+      });
+
+      if (sanitizedTracks.some((t) => !t.text || t.text.length > 10000)) {
+        res.status(400).json({ error: 'Each track must have non-empty text under 10000 characters.' });
+        return;
+      }
+
+      const { bundle, cached } = await preparePlaylistTrackBundle(
+        ttsAi,
+        childName,
+        language,
+        sanitizedTracks
+      );
+
+      res.json({
+        bundleId: bundle.bundleId,
+        cached,
+        totalDurationSeconds: bundle.totalDurationSeconds,
+        zipFilename: bundle.zipFilename,
+        zipUrl: `/api/tts/zip/${bundle.bundleId}`,
+        rssUrl: `/api/podcast/feed/${bundle.bundleId}.xml`,
+        tracks: bundle.tracks.map((t) => ({
+          index: t.index,
+          title: t.title,
+          filename: t.filename,
+          durationSeconds: t.durationSeconds,
+          byteLength: t.byteLength,
+          audioUrl: `/api/tts/audio/${t.cacheKey}.mp3`,
+          downloadUrl: `/api/tts/audio/${t.cacheKey}.mp3?download=1&filename=${encodeURIComponent(
+            t.filename
+          )}`,
+        })),
+      });
+    } catch (error) {
+      const mapped = formatGeminiError(error);
+      res.status(mapped.status).json({ error: mapped.message });
+    }
+  });
+
+  app.get('/api/tts/zip/:bundleId', (req, res) => {
+    const bundleId = req.params.bundleId;
+    if (!/^[a-zA-Z0-9_-]+$/.test(bundleId)) {
+      res.status(400).json({ error: 'Invalid bundle key.' });
+      return;
+    }
+
+    const bundle = getCachedTrackBundle(bundleId);
+    if (!bundle) {
+      res.status(404).json({ error: 'Track bundle expired from cache. Please regenerate.' });
+      return;
+    }
+
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Length', String(bundle.zipBuffer.length));
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${bundle.zipFilename.replace(/[^a-zA-Z0-9._-]/g, '-')}"`
+    );
+    res.end(bundle.zipBuffer);
+  });
+
+  app.get('/api/podcast/feed/:feedFile', (req, res) => {
+    const rawParam = req.params.feedFile || '';
+    const bundleId = rawParam.replace(/\.xml$/i, '');
+    if (!/^[a-zA-Z0-9_-]+$/.test(bundleId)) {
+      res.status(400).send('Invalid podcast feed key.');
+      return;
+    }
+
+    const bundle = getCachedTrackBundle(bundleId);
+    if (!bundle) {
+      res.status(404).send('Private podcast feed expired from cache. Please regenerate it in TinyPod Tales.');
+      return;
+    }
+
+    const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+    const forwardedHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const host = forwardedHost || req.headers.host || `localhost:${PORT}`;
+    const proto = forwardedProto || (host.includes('localhost') || host.startsWith('127.') ? 'http' : 'https');
+    const origin = (process.env.APP_URL || `${proto}://${host}`).replace(/\/+$/, '');
+
+    const langTag = bundle.language === 'en' ? 'en' : bundle.language === 'zh' ? 'zh-cn' : 'fr';
+    const feedTitle =
+      bundle.language === 'en'
+        ? `TinyPod Tales — ${bundle.childName}`
+        : bundle.language === 'zh'
+        ? `TinyPod Tales — ${bundle.childName} 的专属故事`
+        : `TinyPod Tales — Les histoires de ${bundle.childName}`;
+    const feedDescription =
+      bundle.language === 'en'
+        ? `Private personalized toddler audio stories for ${bundle.childName}. Ready for Yoto MYO podcasts, Apple Podcasts, and Pocket Casts.`
+        : bundle.language === 'zh'
+        ? `为 ${bundle.childName} 定制的私人幼儿有声故事播客源，支持 Yoto 与各类播客应用订阅。`
+        : `Flux privé d'histoires audio personnalisées pour ${bundle.childName}, compatible Yoto (Podcasts), Apple Podcasts et Pocket Casts.`;
+
+    const xml = buildPodcastRssXml({
+      title: feedTitle,
+      description: feedDescription,
+      siteUrl: origin,
+      feedUrl: `${origin}/api/podcast/feed/${bundle.bundleId}.xml`,
+      coverImageUrl: `${origin}/src/assets/images/tinypod-tales-mascot-hero.jpg`,
+      language: langTag,
+      items: bundle.tracks.map((track) => ({
+        guid: `tinypod-${bundle.bundleId}-${track.cacheKey}`,
+        title: track.title,
+        description: track.description,
+        audioUrl: `${origin}/api/tts/audio/${track.cacheKey}.mp3`,
+        byteLength: track.byteLength,
+        durationSeconds: track.durationSeconds,
+        pubDate: track.pubDate,
+        episodeNumber: track.index,
+      })),
+    });
+
+    res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.end(xml);
+  });
+
   app.get('/api/tts/audio/:cacheKey', (req, res) => {
-    const cacheKey = req.params.cacheKey;
-    if (!/^[a-zA-Z0-9_]+$/.test(cacheKey)) {
+    const rawKey = req.params.cacheKey || '';
+    const cacheKey = rawKey.replace(/\.mp3$/i, '');
+    if (!/^[a-zA-Z0-9_-]+$/.test(cacheKey)) {
       res.status(400).json({ error: 'Invalid audio key.' });
       return;
     }
@@ -379,7 +561,17 @@ async function startServer() {
       return;
     }
 
-    const mp3 = entry.mp3;
+    let mp3 = entry.mp3;
+    const tagTitle = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+    const tagChild = typeof req.query.childName === 'string' ? req.query.childName.trim() : '';
+    if (tagTitle && !cacheKey.startsWith('tr_')) {
+      mp3 = prependId3v2Tags(mp3, {
+        title: tagTitle.slice(0, 120),
+        artist: 'TinyPod Tales',
+        album: tagChild ? `TinyPod Tales — ${tagChild.slice(0, 40)}` : 'TinyPod Tales',
+      });
+    }
+
     const total = mp3.length;
     const isDownload = req.query.download === '1';
     const rawName = typeof req.query.filename === 'string' ? req.query.filename : 'tinypod-tales';

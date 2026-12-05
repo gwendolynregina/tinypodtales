@@ -43,6 +43,17 @@ export interface ParentDictionary {
   modalBetaBadge: string;
   modalBetaDownloadBtn: string;
   modalCloseBtn: string;
+  exportSectionTitle: string;
+  exportSectionSubtitle: string;
+  exportPrepareBtn: string;
+  exportPreparingBtn: string;
+  exportZipBtn: string;
+  exportTrackMp3Btn: string;
+  rssTitle: string;
+  rssSubtitle: string;
+  rssCopyBtn: string;
+  rssCopiedBtn: string;
+  spotifyYotoTip: string;
   footerLeft: string;
   footerRight: string;
 }
@@ -105,6 +116,20 @@ export const DICTIONARIES: Record<StoryLanguage, ParentDictionary> = {
     modalBetaBadge: 'Offert pendant la phase de test',
     modalBetaDownloadBtn: 'Télécharger le fichier MP3 gratuitement',
     modalCloseBtn: 'Fermer',
+    exportSectionTitle: 'Export par piste (Spotify, Yoto, Toniebox) & Flux Podcast privé',
+    exportSectionSubtitle:
+      'Générez chaque histoire en fichier MP3 séparé avec titres ID3 (numérotés 01, 02…) et un flux RSS privé pour Yoto ou Apple Podcasts.',
+    exportPrepareBtn: 'Préparer les pistes MP3 + Flux RSS',
+    exportPreparingBtn: 'Préparation des pistes…',
+    exportZipBtn: 'Télécharger toutes les pistes (.ZIP)',
+    exportTrackMp3Btn: 'MP3',
+    rssTitle: 'Flux Podcast RSS privé (Yoto MYO & apps Podcast)',
+    rssSubtitle:
+      'Collez ce lien dans yotoplay.com/create → Podcasts, Apple Podcasts ou Pocket Casts.',
+    rssCopyBtn: 'Copier le lien RSS',
+    rssCopiedBtn: 'Lien copié !',
+    spotifyYotoTip:
+      'Spotify : activez « Fichiers locaux » dans les réglages Spotify puis ajoutez vos MP3 dans une playlist. Yoto : importez les MP3 dans une carte MYO ou collez le flux RSS.',
     footerLeft: 'TinyPod Tales · Histoires audio douces pour les tout-petits',
     footerRight: 'Écoute libre en ligne · Export MP3 128 kbps',
   },
@@ -165,6 +190,20 @@ export const DICTIONARIES: Record<StoryLanguage, ParentDictionary> = {
     modalBetaBadge: 'Free during testing phase',
     modalBetaDownloadBtn: 'Download MP3 Free (Beta)',
     modalCloseBtn: 'Close',
+    exportSectionTitle: 'Per-Track MP3 Export (Spotify, Yoto, Toniebox) & Private Podcast RSS',
+    exportSectionSubtitle:
+      'Export each story as its own numbered MP3 with ID3 tags (01, 02…) plus a private RSS feed for Yoto MYO cards and podcast apps.',
+    exportPrepareBtn: 'Prepare Per-Track MP3s + RSS Feed',
+    exportPreparingBtn: 'Preparing tracks…',
+    exportZipBtn: 'Download All Tracks (.ZIP)',
+    exportTrackMp3Btn: 'MP3',
+    rssTitle: 'Private Podcast RSS Feed (Yoto MYO & Podcast Apps)',
+    rssSubtitle:
+      'Paste this URL into yotoplay.com/create → Podcasts, Apple Podcasts, or Pocket Casts.',
+    rssCopyBtn: 'Copy RSS Link',
+    rssCopiedBtn: 'Copied!',
+    spotifyYotoTip:
+      'Spotify: enable Local Files in Spotify settings and add the downloaded MP3s to any playlist. Yoto: upload the MP3s to a Make Your Own card or paste the RSS link.',
     footerLeft: 'TinyPod Tales · Gentle Personalized Toddler Stories',
     footerRight: 'Free Online Preview · 128 kbps MP3 Export',
   },
@@ -220,6 +259,19 @@ export const DICTIONARIES: Record<StoryLanguage, ParentDictionary> = {
     modalBetaBadge: '测试期免费体验',
     modalBetaDownloadBtn: '免费下载 MP3（测试版）',
     modalCloseBtn: '关闭',
+    exportSectionTitle: '分集 MP3 导出（Spotify / Yoto / Toniebox）与私人播客 RSS',
+    exportSectionSubtitle:
+      '按故事顺序生成带 ID3 标题标签的独立编号 MP3（01、02…），并生成支持 Yoto 与播客应用的私人 RSS 订阅源。',
+    exportPrepareBtn: '生成分集 MP3 + 私人 RSS',
+    exportPreparingBtn: '正在生成分集…',
+    exportZipBtn: '打包下载全部单集 (.ZIP)',
+    exportTrackMp3Btn: 'MP3',
+    rssTitle: '私人播客 RSS 链接（Yoto MYO / Apple Podcasts）',
+    rssSubtitle: '复制到 yotoplay.com/create → Podcasts、Apple Podcasts 或 Pocket Casts 即可订阅。',
+    rssCopyBtn: '复制 RSS 链接',
+    rssCopiedBtn: '已复制！',
+    spotifyYotoTip:
+      'Spotify：在设置中开启“本地文件”后即可把下载的 MP3 加入歌单。Yoto：上传分集 MP3 到 MYO 卡或直接粘贴 RSS 链接。',
     footerLeft: 'TinyPod Tales · 2–4岁幼儿定制有声故事',
     footerRight: '免费在线试听 · 128 kbps MP3 导出',
   },

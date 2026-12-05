@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import { Plus } from 'lucide-react';
 import { auth, googleProvider } from './lib/firebase';
 import {
-  BUILTIN_STARTER_STORY,
+  BUILTIN_STARTER_STORIES,
   deleteCreatorStory,
   ensureUserProfile,
   fetchCreatorWorkspace,
@@ -345,7 +345,7 @@ function AtelierApp() {
         ) : (
           <ParentPortalView
             publishedStories={
-              publishedStories.length > 0 ? publishedStories : [BUILTIN_STARTER_STORY]
+              publishedStories.length > 0 ? publishedStories : BUILTIN_STARTER_STORIES
             }
             loadingCatalog={loadingCatalog}
             uiLang={uiLang}

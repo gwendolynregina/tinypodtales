@@ -17,6 +17,7 @@ import { auth, db } from './firebase';
 import {
   BOUNDS,
   FIRST_FLOWER_STORY,
+  SECOND_OCEAN_STORY,
   estimateReadingSeconds,
   resolveStory,
   type ChildGender,
@@ -181,6 +182,31 @@ export const BUILTIN_STARTER_STORY: PublishedStoryRecord = {
   createdAtMs: 0,
   updatedAtMs: 0,
 };
+
+export const BUILTIN_OCEAN_STORY: PublishedStoryRecord = {
+  id: 'starter-ocean-story',
+  creatorId: 'starter',
+  language: SECOND_OCEAN_STORY.language,
+  title: SECOND_OCEAN_STORY.title,
+  lessonTheme: SECOND_OCEAN_STORY.lessonTheme,
+  parentSummary: SECOND_OCEAN_STORY.parentSummary,
+  mood: SECOND_OCEAN_STORY.mood,
+  polishedTemplate: SECOND_OCEAN_STORY.polishedTemplate,
+  voiceName: SECOND_OCEAN_STORY.voiceName,
+  pace: SECOND_OCEAN_STORY.pace,
+  estimatedSeconds: estimateReadingSeconds(
+    resolveStory(SECOND_OCEAN_STORY.polishedTemplate, 'Léo', 'M', 'fr'),
+    SECOND_OCEAN_STORY.pace
+  ),
+  isPublished: true,
+  createdAtMs: 1,
+  updatedAtMs: 1,
+};
+
+export const BUILTIN_STARTER_STORIES: PublishedStoryRecord[] = [
+  BUILTIN_STARTER_STORY,
+  BUILTIN_OCEAN_STORY,
+];
 
 export async function fetchPublishedStories(): Promise<PublishedStoryRecord[]> {
   const path = 'published_stories';
@@ -509,6 +535,10 @@ export async function seedAndPublishStarterStories(uid: string): Promise<void> {
     resolveStory(FIRST_FLOWER_STORY.polishedTemplate, 'Dominique', 'F', 'fr'),
     FIRST_FLOWER_STORY.pace
   );
+  const oceanSeconds = estimateReadingSeconds(
+    resolveStory(SECOND_OCEAN_STORY.polishedTemplate, 'Léo', 'M', 'fr'),
+    SECOND_OCEAN_STORY.pace
+  );
 
   const s2 = await saveStoryTemplate(uid, {
     language: 'fr',
@@ -536,6 +566,21 @@ Demain, {{il|elle}} pourra encore essayer des choses nouvelles, un petit pas apr
     isPolished: true,
   });
 
+  const s3 = await saveStoryTemplate(uid, {
+    language: SECOND_OCEAN_STORY.language,
+    title: SECOND_OCEAN_STORY.title,
+    lessonTheme: SECOND_OCEAN_STORY.lessonTheme,
+    parentSummary: SECOND_OCEAN_STORY.parentSummary,
+    mood: SECOND_OCEAN_STORY.mood,
+    rawDraft: SECOND_OCEAN_STORY.rawDraft,
+    polishedTemplate: SECOND_OCEAN_STORY.polishedTemplate,
+    correctionNotes: SECOND_OCEAN_STORY.correctionNotes,
+    voiceName: SECOND_OCEAN_STORY.voiceName,
+    pace: SECOND_OCEAN_STORY.pace,
+    estimatedSeconds: oceanSeconds,
+    isPolished: true,
+  });
+
   const s1 = await saveStoryTemplate(uid, {
     language: FIRST_FLOWER_STORY.language,
     title: FIRST_FLOWER_STORY.title,
@@ -552,5 +597,6 @@ Demain, {{il|elle}} pourra encore essayer des choses nouvelles, un petit pas apr
   });
 
   await publishStoryToCatalog(uid, s2);
+  await publishStoryToCatalog(uid, s3);
   await publishStoryToCatalog(uid, s1);
 }

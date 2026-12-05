@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import { GoogleGenAI } from '@google/genai';
 import { Mp3Encoder } from '@breezystack/lamejs';
+import {
+  buildStoreZip,
+  prependId3v2Tags,
+  slugifyAscii,
+} from './exportUtils.ts';
 
 export type TtsVoiceName = 'Kore' | 'Puck' | 'Charon' | 'Fenrir' | 'Zephyr';
 export type TtsPace = 'gentle' | 'normal' | 'lively';
@@ -9,7 +14,8 @@ export type TtsLanguage = 'fr' | 'en' | 'zh';
 const SAMPLE_RATE = 24000;
 const MP3_KBPS = 128;
 const MAX_CHUNK_CHARS = 360;
-const MAX_CACHE_ENTRIES = 45;
+const MAX_CACHE_ENTRIES = 60;
+const MAX_BUNDLE_ENTRIES = 25;
 const MAX_CONCURRENCY = 2;
 
 export interface CachedAudioEntry {
@@ -357,3 +363,159 @@ export async function synthesizePlaylistMp3(
   setCacheEntry(playlistCacheKey, entry);
   return { entry, cached: false };
 }
+
+export interface TrackBundleItem {
+  index: number;
+  title: string;
+  description: string;
+  filename: string;
+  cacheKey: string;
+  durationSeconds: number;
+  byteLength: number;
+  pubDate: Date;
+}
+
+export interface CachedTrackBundle {
+  bundleId: string;
+  childName: string;
+  language: TtsLanguage;
+  zipFilename: string;
+  zipBuffer: Buffer;
+  totalDurationSeconds: number;
+  tracks: TrackBundleItem[];
+  createdAt: number;
+}
+
+const bundleCache = new Map<string, CachedTrackBundle>();
+
+function setBundleEntry(bundleId: string, bundle: CachedTrackBundle): void {
+  if (bundleCache.has(bundleId)) {
+    bundleCache.delete(bundleId);
+  }
+  bundleCache.set(bundleId, bundle);
+  while (bundleCache.size > MAX_BUNDLE_ENTRIES) {
+    const oldestKey = bundleCache.keys().next().value;
+    if (!oldestKey) break;
+    bundleCache.delete(oldestKey);
+  }
+}
+
+export function getCachedTrackBundle(bundleId: string): CachedTrackBundle | undefined {
+  const found = bundleCache.get(bundleId);
+  if (!found) return undefined;
+  bundleCache.delete(bundleId);
+  bundleCache.set(bundleId, found);
+  return found;
+}
+
+export async function preparePlaylistTrackBundle(
+  ttsAi: GoogleGenAI,
+  childName: string,
+  language: TtsLanguage,
+  tracks: Array<{
+    title: string;
+    description?: string;
+    text: string;
+    voiceName: TtsVoiceName;
+    pace: TtsPace;
+    language?: TtsLanguage;
+  }>
+): Promise<{ bundle: CachedTrackBundle; cached: boolean }> {
+  const cleanChild = childName.trim().slice(0, 40) || 'TinyPod';
+  const hash = createHash('sha256')
+    .update(
+      `bundle_v1|${cleanChild}|${language}|` +
+        tracks
+          .map(
+            (t, idx) =>
+              `${idx}|${t.title}|${t.language || 'fr'}|${t.voiceName}|${t.pace}|${t.text.trim()}`
+          )
+          .join('\n---ITEM---\n')
+    )
+    .digest('hex')
+    .slice(0, 24);
+  const bundleId = `pod_${hash}`;
+
+  const existing = getCachedTrackBundle(bundleId);
+  if (existing && existing.tracks.every((t) => Boolean(getCachedAudio(t.cacheKey)))) {
+    return { bundle: existing, cached: true };
+  }
+
+  const albumTitle = `TinyPod Tales — ${cleanChild}`;
+  const baseTimeMs = Date.now();
+  const totalTracks = tracks.length;
+
+  const synthesized = await mapWithConcurrency(tracks, 2, async (track, idx) => {
+    const { entry } = await synthesizeStoryMp3(
+      ttsAi,
+      track.text,
+      track.voiceName,
+      track.pace,
+      track.language || 'fr'
+    );
+
+    const trackNum = idx + 1;
+    const taggedMp3 = prependId3v2Tags(entry.mp3, {
+      title: track.title,
+      artist: 'TinyPod Tales',
+      album: albumTitle,
+      trackNumber: trackNum,
+      totalTracks,
+    });
+
+    const taggedKey = `tr_${createHash('sha256')
+      .update(`${entry.cacheKey}|${trackNum}/${totalTracks}|${track.title}|${albumTitle}`)
+      .digest('hex')
+      .slice(0, 22)}`;
+
+    setCacheEntry(taggedKey, {
+      cacheKey: taggedKey,
+      mp3: taggedMp3,
+      pcm: entry.pcm,
+      durationSeconds: entry.durationSeconds,
+      createdAt: Date.now(),
+    });
+
+    const prefix = String(trackNum).padStart(2, '0');
+    const filename = `${prefix}-${slugifyAscii(track.title)}.mp3`;
+
+    return {
+      item: {
+        index: trackNum,
+        title: track.title,
+        description:
+          (track.description || '').trim() ||
+          `Personalized TinyPod Tales audio story for ${cleanChild}.`,
+        filename,
+        cacheKey: taggedKey,
+        durationSeconds: entry.durationSeconds,
+        byteLength: taggedMp3.length,
+        // Space episode timestamps by 1 minute so podcast apps preserve playlist order
+        pubDate: new Date(baseTimeMs - (totalTracks - trackNum) * 60_000),
+      } satisfies TrackBundleItem,
+      mp3: taggedMp3,
+    };
+  });
+
+  const zipBuffer = buildStoreZip(
+    synthesized.map((s) => ({
+      filename: s.item.filename,
+      data: s.mp3,
+    }))
+  );
+
+  const bundle: CachedTrackBundle = {
+    bundleId,
+    childName: cleanChild,
+    language,
+    zipFilename: `tinypod-tales-${slugifyAscii(cleanChild)}-tracks.zip`,
+    zipBuffer,
+    totalDurationSeconds: synthesized.reduce((sum, s) => sum + s.item.durationSeconds, 0),
+    tracks: synthesized.map((s) => s.item),
+    createdAt: Date.now(),
+  };
+
+  setBundleEntry(bundleId, bundle);
+  return { bundle, cached: false };
+}
+

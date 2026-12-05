@@ -35,7 +35,7 @@ export function BetaUnlockModal({
   const directHref = audioUrl
     ? `${audioUrl}?download=1&filename=${encodeURIComponent(
         `${slugifyFilename(itemTitle)}-${slugifyFilename(childName)}`
-      )}`
+      )}&title=${encodeURIComponent(itemTitle)}&childName=${encodeURIComponent(childName)}`
     : null;
 
   return (
