@@ -1,0 +1,6 @@
+{
+  "name": "Atelier Contine",
+  "description": "Personalized French toddler storytelling studio with AI French refinement, gender-aware protagonist placeholders, and MP3 playlist export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

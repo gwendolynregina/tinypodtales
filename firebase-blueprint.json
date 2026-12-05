@@ -1,0 +1,310 @@
+{
+  "entities": {
+    "PublishedStory": {
+      "title": "PublishedStory",
+      "description": "Publicly readable toddler story template published by the creator for visiting parents.",
+      "type": "object",
+      "properties": {
+        "creatorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["fr", "en", "zh"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lessonTheme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "parentSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["bedtime", "morning", "adventure"]
+        },
+        "polishedTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "pace": {
+          "type": "string",
+          "enum": ["gentle", "normal", "lively"]
+        },
+        "estimatedSeconds": {
+          "type": "number"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "creatorId",
+        "language",
+        "title",
+        "lessonTheme",
+        "parentSummary",
+        "mood",
+        "polishedTemplate",
+        "voiceName",
+        "pace",
+        "estimatedSeconds",
+        "isPublished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Creator preferences and default narrator settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "defaultChildId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "defaultVoice": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "defaultChildId", "defaultVoice", "createdAt", "updatedAt"]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Creator test listener profile storing name and grammatical gender.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["M", "F"]
+        },
+        "preferredVoice": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "gender", "preferredVoice", "createdAt", "updatedAt"]
+    },
+    "StoryTemplate": {
+      "title": "StoryTemplate",
+      "description": "Private creator story draft and polished template with lesson summary and correction notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["fr", "en", "zh"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "lessonTheme": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "parentSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["bedtime", "morning", "adventure"]
+        },
+        "rawDraft": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "polishedTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "correctionNotes": {
+          "type": "array",
+          "description": "Concise notes describing grammar, fluidity, and toddler register improvements."
+        },
+        "voiceName": {
+          "type": "string",
+          "enum": ["Kore", "Puck", "Charon", "Fenrir", "Zephyr"]
+        },
+        "pace": {
+          "type": "string",
+          "enum": ["gentle", "normal", "lively"]
+        },
+        "estimatedSeconds": {
+          "type": "number"
+        },
+        "isPolished": {
+          "type": "boolean"
+        },
+        "publishedStoryId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "language",
+        "title",
+        "lessonTheme",
+        "parentSummary",
+        "mood",
+        "rawDraft",
+        "polishedTemplate",
+        "correctionNotes",
+        "voiceName",
+        "pace",
+        "estimatedSeconds",
+        "isPolished",
+        "publishedStoryId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoryPlaylist": {
+      "title": "StoryPlaylist",
+      "description": "Creator test playlist of story templates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 280
+        },
+        "storyIds": {
+          "type": "array",
+          "description": "Ordered list of up to 25 story document IDs."
+        },
+        "targetChildId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "description", "storyIds", "targetChildId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/published_stories/{storyId}": {
+      "schema": { "$ref": "#/entities/PublishedStory" },
+      "description": "Publicly readable catalog of published toddler stories; writable strictly by verified creator."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Creator account preferences document."
+    },
+    "/users/{uid}/children/{childId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Creator test child listener profiles."
+    },
+    "/users/{uid}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryTemplate" },
+      "description": "Private creator drafts and polished templates."
+    },
+    "/users/{uid}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/StoryPlaylist" },
+      "description": "Private creator test playlists."
+    }
+  }
+}
