@@ -162,6 +162,26 @@ function parsePace(val: unknown): StoryPace {
   return val === 'normal' || val === 'lively' ? val : 'gentle';
 }
 
+export const BUILTIN_STARTER_STORY: PublishedStoryRecord = {
+  id: 'starter-flower-story',
+  creatorId: 'starter',
+  language: FIRST_FLOWER_STORY.language,
+  title: FIRST_FLOWER_STORY.title,
+  lessonTheme: FIRST_FLOWER_STORY.lessonTheme,
+  parentSummary: FIRST_FLOWER_STORY.parentSummary,
+  mood: FIRST_FLOWER_STORY.mood,
+  polishedTemplate: FIRST_FLOWER_STORY.polishedTemplate,
+  voiceName: FIRST_FLOWER_STORY.voiceName,
+  pace: FIRST_FLOWER_STORY.pace,
+  estimatedSeconds: estimateReadingSeconds(
+    resolveStory(FIRST_FLOWER_STORY.polishedTemplate, 'Dominique', 'F', 'fr'),
+    FIRST_FLOWER_STORY.pace
+  ),
+  isPublished: true,
+  createdAtMs: 0,
+  updatedAtMs: 0,
+};
+
 export async function fetchPublishedStories(): Promise<PublishedStoryRecord[]> {
   const path = 'published_stories';
   try {

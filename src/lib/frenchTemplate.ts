@@ -4,7 +4,17 @@ export type StoryLanguage = 'fr' | 'en' | 'zh';
 export type VoiceName = 'Kore' | 'Puck' | 'Charon' | 'Fenrir' | 'Zephyr';
 export type StoryPace = 'gentle' | 'normal' | 'lively';
 
-export const CREATOR_EMAIL = 'grclawagent@gmail.com';
+export const CREATOR_EMAIL = 'devstar6770@gcplab.me';
+export const CREATOR_EMAILS: ReadonlyArray<string> = [
+  'devstar6770@gcplab.me',
+  'grclawagent@gmail.com',
+];
+
+export function isAuthorizedCreatorEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return CREATOR_EMAILS.some((allowed) => allowed.toLowerCase() === normalized);
+}
 
 export const BOUNDS = {
   MAX_DISPLAY_NAME_LEN: 100,

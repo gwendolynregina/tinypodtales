@@ -3,6 +3,7 @@ import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebas
 import { Plus } from 'lucide-react';
 import { auth, googleProvider } from './lib/firebase';
 import {
+  BUILTIN_STARTER_STORY,
   deleteCreatorStory,
   ensureUserProfile,
   fetchCreatorWorkspace,
@@ -15,7 +16,7 @@ import {
   type StoryTemplateRecord,
 } from './lib/firestoreStore';
 import {
-  CREATOR_EMAIL,
+  isAuthorizedCreatorEmail,
   type StoryLanguage,
   type StoryMood,
   type StoryPace,
@@ -86,7 +87,7 @@ function AtelierApp() {
   const loadCreatorData = useCallback(async (firebaseUser: User) => {
     if (
       !firebaseUser.emailVerified ||
-      firebaseUser.email?.toLowerCase() !== CREATOR_EMAIL.toLowerCase()
+      !isAuthorizedCreatorEmail(firebaseUser.email)
     ) {
       setCreatorStories([]);
       setActiveCreatorStory(null);
@@ -237,13 +238,9 @@ function AtelierApp() {
               e.preventDefault();
               setRoute('stories');
             }}
-            className="inline-flex items-center whitespace-nowrap shrink-0"
+            className="font-storybook text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0"
           >
-            <img
-              src="/src/assets/images/tinypod-tales-logo-horizontal.svg"
-              alt={dict.brand}
-              className="h-11 w-auto"
-            />
+            {dict.brand}
           </a>
 
           <nav
@@ -343,7 +340,9 @@ function AtelierApp() {
           />
         ) : (
           <ParentPortalView
-            publishedStories={publishedStories}
+            publishedStories={
+              publishedStories.length > 0 ? publishedStories : [BUILTIN_STARTER_STORY]
+            }
             loadingCatalog={loadingCatalog}
             uiLang={uiLang}
             onChangeUiLang={setUiLang}

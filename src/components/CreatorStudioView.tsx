@@ -22,6 +22,7 @@ import {
   estimateReadingSeconds,
   formatDuration,
   inspectTemplate,
+  isAuthorizedCreatorEmail,
   resolveStory,
   type ChildGender,
   type StoryLanguage,
@@ -87,7 +88,7 @@ export function CreatorStudioView({
   const isAuthorizedCreator =
     Boolean(user) &&
     Boolean(user?.emailVerified) &&
-    user?.email?.toLowerCase() === CREATOR_EMAIL.toLowerCase();
+    isAuthorizedCreatorEmail(user?.email);
 
   const shouldPreloadFirstStory = !activeStory && creatorStories.length === 0;
 
