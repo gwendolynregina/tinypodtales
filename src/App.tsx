@@ -237,9 +237,13 @@ function AtelierApp() {
               e.preventDefault();
               setRoute('stories');
             }}
-            className="font-storybook text-xl font-semibold tracking-tight text-ink whitespace-nowrap shrink-0"
+            className="inline-flex items-center whitespace-nowrap shrink-0"
           >
-            {dict.brand}
+            <img
+              src="/src/assets/images/tinypod-tales-logo-horizontal.svg"
+              alt={dict.brand}
+              className="h-11 w-auto"
+            />
           </a>
 
           <nav
